@@ -1,0 +1,248 @@
+name: Release Desktop
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.release_meta.outputs.version }}
+      tag: ${{ steps.release_meta.outputs.tag }}
+      is_prerelease: ${{ steps.release_meta.outputs.is_prerelease }}
+      make_latest: ${{ steps.release_meta.outputs.make_latest }}
+      ref: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+
+      - id: release_meta
+        name: Resolve release version
+        shell: bash
+        run: |
+          raw="${GITHUB_REF_NAME}"
+          version="$(node scripts/validate-desktop-release-version.mjs "$raw")"
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "make_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "make_latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun run test
+
+  build:
+    name: Build ${{ matrix.label }}
+    needs: preflight
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS arm64
+            runner: macos-14
+            platform: mac
+            arch: arm64
+            builder_flag: --mac
+          - label: macOS x64
+            runner: macos-15-intel
+            platform: mac
+            arch: x64
+            builder_flag: --mac
+          - label: Windows x64
+            runner: windows-2022
+            platform: win
+            arch: x64
+            builder_flag: --win
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.preflight.outputs.ref }}
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build workspace
+        run: bun run build
+
+      - name: Build desktop release
+        shell: bash
+        env:
+          CSC_LINK_SECRET: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD_SECRET: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_SECRET: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID_SECRET: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_SECRET: ${{ secrets.APPLE_API_ISSUER }}
+          ESSAYSAVER_GITHUB_CLIENT_ID: ${{ secrets.ESSAYSAVER_GITHUB_CLIENT_ID }}
+        run: |
+          if [[ -n "${CSC_LINK_SECRET:-}" ]]; then
+            export CSC_LINK="$CSC_LINK_SECRET"
+          fi
+
+          if [[ -n "${CSC_KEY_PASSWORD_SECRET:-}" ]]; then
+            export CSC_KEY_PASSWORD="$CSC_KEY_PASSWORD_SECRET"
+          fi
+
+          if [[ "${{ matrix.platform }}" == "mac" ]]; then
+            if [[ -z "${CSC_LINK:-}" ]]; then
+              export CSC_IDENTITY_AUTO_DISCOVERY=false
+            fi
+
+            if [[ -n "${APPLE_API_KEY_SECRET:-}" && -n "${APPLE_API_KEY_ID_SECRET:-}" && -n "${APPLE_API_ISSUER_SECRET:-}" ]]; then
+              key_path="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID_SECRET}.p8"
+              printf '%s' "$APPLE_API_KEY_SECRET" > "$key_path"
+              export APPLE_API_KEY="$key_path"
+              export APPLE_API_KEY_ID="$APPLE_API_KEY_ID_SECRET"
+              export APPLE_API_ISSUER="$APPLE_API_ISSUER_SECRET"
+            fi
+          fi
+
+          cd apps/desktop
+          node ../../scripts/prepare-desktop-release-config.mjs package.json
+          for attempt in 1 2 3; do
+            if bunx electron-builder "${{ matrix.builder_flag }}" --${{ matrix.arch }} --publish never; then
+              exit 0
+            fi
+
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+
+            echo "electron-builder failed on attempt $attempt. Retrying in 20 seconds..."
+            sleep 20
+          done
+
+      - name: Collect release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-publish
+
+          shopt -s nullglob
+          for pattern in \
+            "apps/desktop/release/*.dmg" \
+            "apps/desktop/release/*.zip" \
+            "apps/desktop/release/*.exe" \
+            "apps/desktop/release/*.blockmap" \
+            "apps/desktop/release/latest*.yml"; do
+            for file in $pattern; do
+              cp "$file" release-publish/
+            done
+          done
+
+          if [[ "${{ matrix.platform }}" == "mac" && "${{ matrix.arch }}" == "x64" && -f release-publish/latest-mac.yml ]]; then
+            mv release-publish/latest-mac.yml release-publish/latest-mac-x64.yml
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          path: release-publish/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [preflight, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.preflight.outputs.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+
+      - name: Download all desktop artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Merge macOS updater manifests
+        run: |
+          node scripts/merge-mac-update-manifests.mjs \
+            release-assets/latest-mac.yml \
+            release-assets/latest-mac-x64.yml
+          rm -f release-assets/latest-mac-x64.yml
+
+      - name: Validate release assets
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          test -f "release-assets/EssaySaver-${RELEASE_VERSION}-windows-x64.exe"
+          test -f "release-assets/EssaySaver-${RELEASE_VERSION}-mac-arm64.dmg"
+          test -f "release-assets/EssaySaver-${RELEASE_VERSION}-mac-arm64.zip"
+          test -f "release-assets/EssaySaver-${RELEASE_VERSION}-mac-x64.dmg"
+          test -f "release-assets/EssaySaver-${RELEASE_VERSION}-mac-x64.zip"
+          test -f "release-assets/latest.yml"
+          test -f "release-assets/latest-mac.yml"
+
+          compgen -G "release-assets/*.blockmap" > /dev/null
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.preflight.outputs.tag }}
+          target_commitish: ${{ needs.preflight.outputs.ref }}
+          name: EssaySaver v${{ needs.preflight.outputs.version }}
+          generate_release_notes: true
+          prerelease: ${{ needs.preflight.outputs.is_prerelease }}
+          make_latest: ${{ needs.preflight.outputs.make_latest }}
+          files: |
+            release-assets/*.dmg
+            release-assets/*.zip
+            release-assets/*.exe
+            release-assets/*.blockmap
+            release-assets/latest*.yml
+          fail_on_unmatched_files: true

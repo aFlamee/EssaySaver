@@ -1,0 +1,91 @@
+{
+  "name": "@essaysaver/desktop",
+  "version": "0.0.3",
+  "private": true,
+  "description": "EssaySaver desktop shell",
+  "author": "EssaySaver",
+  "type": "module",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "bun run scripts/dev.mjs",
+    "dev:bundle": "tsdown --watch",
+    "dev:renderer": "vite",
+    "dev:electron": "bun run scripts/dev-electron.mjs",
+    "build": "bun run build:bundle && bun run build:renderer",
+    "build:bundle": "tsdown && bun run scripts/sync-sql-wasm.mjs",
+    "build:renderer": "vite build",
+    "dist:dir": "bun run build && electron-builder --dir",
+    "dist:release": "bun run build && electron-builder",
+    "start": "bun run scripts/start-electron.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@essaysaver/contracts": "workspace:*",
+    "@essaysaver/domain": "workspace:*",
+    "@essaysaver/github": "workspace:*",
+    "@essaysaver/persistence": "workspace:*",
+    "@essaysaver/platform": "workspace:*",
+    "@essaysaver/ui-state": "workspace:*",
+    "@essaysaver/vcs": "workspace:*",
+    "electron-updater": "^6.8.3",
+    "lucide-react": "^0.577.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.13",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.1.4",
+    "electron": "^41.0.1",
+    "electron-builder": "^26.0.12",
+    "tsdown": "^0.20.3",
+    "vite": "^7.1.10",
+    "vitest": "^4.0.0",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.essaysaver.app",
+    "productName": "EssaySaver",
+    "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "aFlamee",
+        "repo": "EssaySaver",
+        "releaseType": "release"
+      }
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "resources"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
+      "icon": "icon.icns",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "artifactName": "${productName}-${version}-windows-${arch}.${ext}",
+      "icon": "icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

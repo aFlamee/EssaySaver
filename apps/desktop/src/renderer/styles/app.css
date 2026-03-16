@@ -1,0 +1,245 @@
+.app-shell {
+  width: min(880px, calc(100vw - 40px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  display: grid;
+  gap: 20px;
+}
+
+.app-shell-header {
+  position: relative;
+  padding-right: 52px;
+  display: grid;
+  gap: 10px;
+}
+
+.app-shell-header-floating-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.app-shell-header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+}
+
+.app-shell-header-row--brand {
+  min-height: 44px;
+}
+
+.app-shell-header-row--back {
+  min-height: 26px;
+}
+
+.app-shell-header-row--title {
+  min-height: 44px;
+  align-items: start;
+}
+
+.app-shell-header-slot {
+  min-width: 0;
+}
+
+.app-shell-header-slot--brand,
+.app-shell-header-slot--back,
+.app-shell-header-slot--title {
+  justify-self: start;
+}
+
+.app-shell-header-slot--brand-action,
+.app-shell-header-slot--header-actions,
+.app-shell-header-slot--back-spacer {
+  justify-self: end;
+}
+
+.app-shell-header-slot--brand-action,
+.app-shell-header-slot--header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.app-brand-mark {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Georgia", serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.app-view-shell {
+  display: grid;
+  gap: 16px;
+}
+
+.app-brand-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-mid);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition:
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.app-brand-link:hover {
+  color: var(--color-text);
+}
+
+.app-brand-link:focus-visible {
+  outline: 2px solid var(--color-focus-outline);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+.app-view-title {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", "Georgia", serif;
+  font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.app-header-actions,
+.app-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-header-action-anchor {
+  position: relative;
+}
+
+.app-update-install-action {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+
+.app-requirements-status {
+  display: grid;
+  gap: 12px;
+}
+
+.setup-status-block {
+  display: grid;
+  gap: 12px;
+}
+
+.setup-status-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.setup-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.setup-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.setup-status-dot--ok {
+  background: var(--color-success);
+}
+
+.setup-status-dot--missing {
+  background: var(--color-accent);
+}
+
+.setup-status-label {
+  font-size: 13px;
+  color: var(--color-text-mid);
+}
+
+.setup-status-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setup-status-summary {
+  font-size: 13px;
+}
+
+.setup-status-summary--ok {
+  color: var(--color-success);
+}
+
+.setup-status-summary--missing {
+  color: var(--color-text-muted);
+}
+
+.app-log-list {
+  display: grid;
+  gap: 10px;
+}
+
+.app-log-row {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.app-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.app-pagination-pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.app-pagination-page-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-pagination-gap {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    width: min(100vw - 24px, 880px);
+    padding-top: 20px;
+  }
+
+  .app-header-actions {
+    justify-content: flex-start;
+  }
+
+  .app-pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-pagination-pages {
+    justify-content: flex-start;
+  }
+}

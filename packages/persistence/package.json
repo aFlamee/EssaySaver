@@ -1,0 +1,17 @@
+{
+  "name": "@essaysaver/persistence",
+  "version": "0.0.2",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@essaysaver/contracts": "workspace:*",
+    "@essaysaver/domain": "workspace:*",
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "@types/sql.js": "^1.4.9"
+  }
+}

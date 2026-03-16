@@ -1,0 +1,39 @@
+.app-transparency-intro {
+  max-width: 62ch;
+  font-size: 15px;
+  color: var(--color-text-mid);
+}
+
+.app-transparency-copy {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(24px);
+}
+
+.app-transparency-copy p {
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--color-text-mid);
+}
+
+.app-transparency-copy code {
+  padding: 1px 6px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-input);
+  color: var(--color-text);
+  font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.92em;
+}
+
+@media (max-width: 720px) {
+  .app-transparency-copy {
+    padding: 18px;
+  }
+}

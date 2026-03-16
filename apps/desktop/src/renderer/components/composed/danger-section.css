@@ -1,0 +1,90 @@
+.app-danger-list {
+  display: grid;
+  gap: 14px;
+}
+
+.app-danger-section {
+  border-color: var(--danger-zone-border);
+  background: color-mix(in srgb, var(--danger-zone-surface) 78%, var(--danger-zone-bg) 22%);
+  color: var(--danger-zone-text-mid);
+  backdrop-filter: none;
+}
+
+.app-danger-section .ui-section-header-title,
+.app-danger-section .ui-field-label {
+  color: var(--danger-zone-text-mid);
+}
+
+.app-danger-section input,
+.app-danger-section select {
+  border-color: color-mix(in srgb, var(--danger-zone-border) 84%, transparent);
+  background: #241718;
+  color: var(--danger-zone-text);
+  backdrop-filter: none;
+}
+
+.app-danger-section input::placeholder,
+.app-danger-section select::placeholder {
+  color: var(--danger-zone-text-muted);
+}
+
+.app-danger-section input:focus-visible,
+.app-danger-section select:focus-visible,
+.app-danger-section button:focus-visible {
+  border-color: var(--danger-zone-border);
+  box-shadow: 0 0 0 3px var(--danger-zone-focus-ring);
+}
+
+.app-danger-action {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--danger-zone-border);
+  border-radius: 12px;
+  background: var(--danger-zone-surface);
+  color: var(--danger-zone-text-mid);
+  box-shadow: var(--shadow-soft);
+}
+
+.app-danger-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.app-danger-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger-zone-text);
+}
+
+.app-danger-copy p {
+  font-size: 13px;
+  color: var(--danger-zone-text-mid);
+}
+
+.app-danger-action .ui-field-label,
+.app-danger-action input,
+.app-danger-action input::placeholder {
+  color: inherit;
+}
+
+.app-danger-section .ui-button-danger {
+  border-color: var(--danger-zone-border);
+  background: var(--danger-zone-button);
+  color: var(--danger-zone-text);
+}
+
+.app-danger-section .ui-button-danger:hover:not(:disabled) {
+  background: var(--danger-zone-button-hover);
+}
+
+.app-danger-button-secondary {
+  border-color: var(--danger-zone-border);
+  background: var(--danger-zone-button-secondary);
+  color: var(--danger-zone-text-mid);
+  backdrop-filter: none;
+}
+
+.app-danger-button-secondary:hover:not(:disabled) {
+  background: var(--danger-zone-button-secondary-hover);
+}

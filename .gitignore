@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-electron/
+coverage/
+out/
+apps/desktop/release/
+
+# Monorepo/package build output and caches
+**/dist/
+**/dist-electron/
+**/coverage/
+**/out/
+**/.turbo/
+**/.electron-runtime/
+**/*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Editor / OS
+.DS_Store

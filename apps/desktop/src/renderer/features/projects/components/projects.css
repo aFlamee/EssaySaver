@@ -1,0 +1,269 @@
+.app-create-surface-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 20;
+}
+
+.app-create-surface-shell {
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 18px;
+  background: var(--color-surface);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.34),
+    0 0 0 1px var(--color-accent-surface);
+  backdrop-filter: blur(28px);
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms ease,
+    opacity 180ms ease;
+  transform-origin: top right;
+  animation: app-create-surface-open 180ms ease;
+}
+
+.app-create-surface-shell[data-mode="choose"] {
+  width: min(340px, calc(100vw - 40px));
+}
+
+.app-create-surface-shell[data-mode="new"],
+.app-create-surface-shell[data-mode="import"] {
+  width: min(440px, calc(100vw - 40px));
+}
+
+.app-create-surface-panel {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  animation: app-create-surface-panel-enter 220ms ease;
+}
+
+.app-create-surface-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.app-create-surface-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.app-create-surface-title {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Georgia", serif;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.app-create-surface-description {
+  max-width: 30ch;
+  font-size: 13px;
+  color: var(--color-text-mid);
+}
+
+.app-create-surface-choice-list {
+  gap: 12px;
+}
+
+@keyframes app-create-surface-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes app-create-surface-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-picker-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.app-path-display {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-input);
+  backdrop-filter: blur(20px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.app-project-feed,
+.app-snapshot-list {
+  display: grid;
+  gap: 10px;
+}
+
+.app-project-list-view .app-project-feed {
+  width: min(100%, 830px);
+}
+
+.app-empty-copy {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.app-project-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-project-card {
+  display: grid;
+  gap: 14px;
+}
+
+.app-project-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.app-project-stat,
+.app-project-path-block {
+  display: grid;
+  gap: 4px;
+}
+
+.app-project-stat {
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+}
+
+.app-project-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+}
+
+.app-project-stat strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.app-project-path-block {
+  padding: 0 2px;
+}
+
+.app-path-value {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+
+.ui-card.app-snapshot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--color-surface-alt);
+}
+
+.app-snapshot-copy {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.app-snapshot-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.app-snapshot-copy p {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.app-snapshot-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-kind-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.app-snapshot-restore-button {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+@media (max-width: 720px) {
+  .app-picker-row,
+  .ui-card.app-snapshot-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-snapshot-restore-button {
+    width: 100%;
+  }
+
+  .app-create-surface-popover {
+    left: 0;
+    right: auto;
+  }
+
+  .app-create-surface-shell[data-mode="choose"],
+  .app-create-surface-shell[data-mode="new"],
+  .app-create-surface-shell[data-mode="import"] {
+    width: min(calc(100vw - 24px), 440px);
+  }
+
+  .app-create-surface-header {
+    flex-direction: column;
+  }
+
+  .app-project-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}

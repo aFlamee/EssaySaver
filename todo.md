@@ -1,0 +1,7 @@
+- [ ] Error/Succes banner
+- [ ] App version richtig anzeigen
+- [x] Check for updates logic
+- [x] dead code cleanup
+- [x] i18n (de und en)
+- [x] Settings advanced
+- [x] Themes
